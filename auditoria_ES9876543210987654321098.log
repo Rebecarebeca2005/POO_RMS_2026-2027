@@ -1,0 +1,6 @@
+--- Inicio auditoría | Titular: Rebeca | IBAN: ES9876543210987654321098 ---
+[ES9876543210987654321098] Inicio de transferencia internacional
+--- Fin auditoría con error: ValueError ---
+--- Inicio auditoría | Titular: Rebeca | IBAN: ES9876543210987654321098 ---
+[ES9876543210987654321098] Inicio de transferencia internacional
+--- Fin auditoría con error: ValueError ---
