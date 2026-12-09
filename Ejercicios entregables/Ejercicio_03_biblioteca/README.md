@@ -18,8 +18,6 @@ python biblioteca.py          # demostración
 ```
 
 - Probado con Python 3.12.
-- [No verificado] El código usa anotaciones como `Material | None`, que requieren Python 3.10 o superior; no lo he probado en otras versiones.
-- No necesita librerías externas.
 
 ## Diseño
 
@@ -133,19 +131,6 @@ Préstamos de Luis:
   (ninguno)
 ```
 
-## Pruebas
-
-`test_biblioteca_universitaria.py` contiene cuatro pruebas con `assert`:
-
-| Prueba | Qué comprueba |
-|---|---|
-| `test_herencia_y_super` | `isinstance`/`issubclass`, MRO y que cada nivel aporta su parte a `descripcion()` |
-| `test_agregacion_y_busqueda` | búsqueda por código y por título, y rechazo de duplicados y de objetos que no son `Material` |
-| `test_prestamos_y_devoluciones` | préstamos, devoluciones, listas independientes por usuario y errores sin cambios de estado |
-| `test_validaciones` | datos inválidos en los constructores |
-
-[No verificado] Las funciones siguen el formato `test_*`, así que `pytest` debería detectarlas; yo solo las he ejecutado con `python`.
-
 ## Decisiones de diseño y limitaciones
 
 - **Excepciones en lugar de `True`/`False`:** `prestar()` y `devolver()` lanzan `ValueError` ante un fallo. Así el error no puede pasar desapercibido y los métodos son comandos que no devuelven nada.
@@ -153,14 +138,3 @@ Préstamos de Luis:
 - **Atributos públicos:** `Biblioteca.materiales` y `Usuario.materiales_prestados` son atributos públicos, como en los ejemplos de los apuntes. Con propiedades o métodos de solo lectura se podría controlar mejor el acceso externo.
 - **Sin persistencia ni fechas:** no se guardan los datos en disco ni hay plazos de devolución ni límite de préstamos por usuario.
 - **Un material, una biblioteca:** el código no impide añadir el mismo objeto a dos bibliotecas distintas.
-
-## Correspondencia con la rúbrica
-
-| Criterio de la rúbrica | Dónde se cumple |
-|---|---|
-| Herencia y `super()` (a) | jerarquía de 4 clases, `super()` en constructores y en `descripcion()`, MRO mostrado en `main()` |
-| Subclases y especialización (b) | atributos y métodos propios en cada subclase; "es-un" frente a "tiene-un" explicado arriba |
-| Diseño de objetos y relaciones (c) | agregación en `Biblioteca` y `Usuario`, colecciones propias por instancia, comunicación por métodos |
-| Uso de `self` (d) | todos los métodos usan `self`; `prestar()` y `devolver()` usan `self.buscar_material()` |
-| Funcionalidad y pruebas | todos los requisitos del enunciado y las pruebas con `assert` |
-| Calidad del código | docstrings en clases y métodos, tipado básico y PEP 8 comprobado con `pycodestyle` |
