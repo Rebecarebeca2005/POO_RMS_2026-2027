@@ -8,15 +8,13 @@ El programa modela los fondos de una biblioteca (libros, revistas y libros digit
 
 | Archivo | Descripción |
 |---|---|
-| `biblioteca_universitaria.py` | Clases (`Material`, `Libro`, `Revista`, `LibroDigital`, `Usuario`, `Biblioteca`) y programa principal `main()` |
-| `test_biblioteca_universitaria.py` | Pruebas básicas con `assert` |
+| `biblioteca.py` | Clases (`Material`, `Libro`, `Revista`, `LibroDigital`, `Usuario`, `Biblioteca`) y programa principal `main()` |
 | `README.md` | Este documento |
 
 ## Cómo ejecutarlo
 
 ```bash
-python biblioteca_universitaria.py          # demostración
-python test_biblioteca_universitaria.py     # pruebas (imprime "Todas las pruebas pasan")
+python biblioteca.py          # demostración
 ```
 
 - Probado con Python 3.12.
