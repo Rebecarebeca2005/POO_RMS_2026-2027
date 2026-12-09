@@ -1,5 +1,12 @@
+"""Sistema de gestión de una biblioteca universitaria (RA2, criterios a-d).
+"""
+
+
 class Material:
+    """Clase base de cualquier fondo de la biblioteca."""
+
     def __init__(self, codigo: str, titulo: str, anio: int) -> None:
+        """Valida y guarda los datos comunes a todos los materiales."""
         if not codigo.strip():
             raise ValueError("El código no puede estar vacío")
         if not titulo.strip():
@@ -12,25 +19,38 @@ class Material:
         self.disponible = True
 
     def descripcion(self) -> str:
+        """Devuelve los datos comunes del material."""
         return f"[{self.codigo}] {self.titulo} ({self.anio})"
+
     def esta_disponible(self) -> bool:
+        """Indica si el material se puede prestar."""
         return self.disponible
+
     def marcar_prestado(self) -> None:
+        """Marca el material como no disponible."""
         if not self.disponible:
             raise ValueError(f"'{self.titulo}' ya está prestado")
         self.disponible = False
+
     def marcar_disponible(self) -> None:
+        """Marca el material como disponible."""
         if self.disponible:
             raise ValueError(f"'{self.titulo}' ya está disponible")
         self.disponible = True
+
     def __str__(self) -> str:
+        """Descripción más el estado de disponibilidad."""
         estado = "disponible" if self.disponible else "prestado"
         return f"{self.descripcion()} - {estado}"
 
+
 class Libro(Material):
+    """Material con autor e ISBN."""
+
     def __init__(
         self, codigo: str, titulo: str, anio: int, autor: str, isbn: str
     ) -> None:
+        """Inicializa la parte común con super() y añade autor e ISBN."""
         super().__init__(codigo, titulo, anio)
         if not autor.strip():
             raise ValueError("El autor no puede estar vacío")
@@ -40,28 +60,55 @@ class Libro(Material):
         self.isbn = isbn.strip()
 
     def descripcion(self) -> str:
+        """Extiende la descripción base con autor e ISBN."""
         base = super().descripcion()
         return f"{base} | Libro de {self.autor} | ISBN {self.isbn}"
 
+
 class Revista(Material):
-    def __init__(self, codigo: str, titulo: str, anio: int, numero: int, periodicidad: str) -> None:
+    """Material con número y periodicidad."""
+
+    def __init__(
+        self,
+        codigo: str,
+        titulo: str,
+        anio: int,
+        numero: int,
+        periodicidad: str,
+    ) -> None:
+        """Inicializa la parte común con super() y añade número y periodo."""
         super().__init__(codigo, titulo, anio)
-        if (not isinstance(numero, int) or isinstance(numero, bool) or numero <= 0):
+        if (not isinstance(numero, int) or isinstance(numero, bool)
+                or numero <= 0):
             raise ValueError("El número debe ser un entero positivo")
         if not periodicidad.strip():
             raise ValueError("La periodicidad no puede estar vacía")
         self.numero = numero
         self.periodicidad = periodicidad.strip()
-        
+
     def descripcion(self) -> str:
+        """Extiende la descripción base con número y periodicidad."""
         base = super().descripcion()
         return (
             f"{base} | Revista nº {self.numero} "
             f"({self.periodicidad})"
         )
 
+
 class LibroDigital(Libro):
-    def __init__(self, codigo: str, titulo: str, anio: int, autor: str, isbn: str, formato: str, tamano_mb: float):
+    """Libro con formato y tamaño de archivo."""
+
+    def __init__(
+        self,
+        codigo: str,
+        titulo: str,
+        anio: int,
+        autor: str,
+        isbn: str,
+        formato: str,
+        tamano_mb: float,
+    ) -> None:
+        """Inicializa el Libro con super() y añade formato y tamaño."""
         super().__init__(codigo, titulo, anio, autor, isbn)
         if not formato.strip():
             raise ValueError("El formato no puede estar vacío")
@@ -71,40 +118,55 @@ class LibroDigital(Libro):
         self.tamano_mb = float(tamano_mb)
 
     def descripcion(self) -> str:
+        """Extiende la descripción de Libro con formato y tamaño."""
         base = super().descripcion()
         return f"{base} | Digital: {self.formato}, {self.tamano_mb:.1f} MB"
 
+
 class Usuario:
-    def __init__(self, nombre:str) -> None:
+    """Usuario de la biblioteca con la lista de materiales prestados."""
+
+    def __init__(self, nombre: str) -> None:
+        """Valida el nombre y crea su lista de préstamos propia."""
         if not nombre.strip():
             raise ValueError("El nombre no puede estar vacío")
         self.nombre = nombre.strip()
         self.materiales_prestados: list[Material] = []
 
     def recibir_material(self, material: Material) -> None:
+        """Añade un material a los préstamos del usuario."""
         self.materiales_prestados.append(material)
 
     def devolver_material(self, material: Material) -> None:
+        """Retira un material de los préstamos del usuario."""
         if material not in self.materiales_prestados:
-             raise ValueError(
+            raise ValueError(
                 f"{self.nombre} no tiene prestado '{material.titulo}'"
             )
         self.materiales_prestados.remove(material)
 
     def mostrar_prestamos(self) -> None:
-      if not self.materiales_prestados:
+        """Muestra por pantalla los materiales que tiene el usuario."""
+        print(f"Préstamos de {self.nombre}:")
+        if not self.materiales_prestados:
             print("  (ninguno)")
-      for material in self.materiales_prestados:
-            print(f"  - {material.descripcion()}")     
+        for material in self.materiales_prestados:
+            print(f"  - {material.descripcion()}")
+
 
 class Biblioteca:
+    """Biblioteca que agrega materiales y gestiona préstamos."""
+
     def __init__(self, nombre: str) -> None:
+        """Valida el nombre y crea la colección de materiales."""
         if not nombre.strip():
             raise ValueError("El nombre no puede estar vacío")
         self.nombre = nombre.strip()
+        # Agregación: los materiales se crean fuera y se añaden después.
         self.materiales: list[Material] = []
 
-    def agregar_material(self, material: Material):
+    def agregar_material(self, material: Material) -> None:
+        """Añade un material ya creado (sin códigos duplicados)."""
         if not isinstance(material, Material):
             raise TypeError("Solo se pueden agregar objetos Material")
         if self.buscar_material(material.codigo) is not None:
@@ -112,22 +174,26 @@ class Biblioteca:
         self.materiales.append(material)
 
     def buscar_material(self, codigo: str) -> Material | None:
+        """Devuelve el material con ese código o None si no existe."""
         codigo = codigo.strip().upper()
         for material in self.materiales:
             if material.codigo == codigo:
                 return material
-            return None
+        return None
 
     def buscar_por_titulo(self, texto: str) -> list[Material]:
+        """Devuelve los materiales cuyo título contiene el texto."""
         texto = texto.strip().lower()
         return [m for m in self.materiales if texto in m.titulo.lower()]
 
     def listar_materiales(self) -> None:
+        """Muestra la descripción y el estado de cada material."""
         print(f"Fondos de {self.nombre}:")
         for material in self.materiales:
             print(f"  {material}")
 
     def prestar(self, usuario: Usuario, codigo: str) -> None:
+        """Presta un material al usuario y establece la relación."""
         material = self.buscar_material(codigo)
         if material is None:
             raise ValueError(f"No existe el material {codigo}")
@@ -135,13 +201,16 @@ class Biblioteca:
         usuario.recibir_material(material)
 
     def devolver(self, usuario: Usuario, codigo: str) -> None:
+        """Devuelve un material: lo libera y lo retira del usuario."""
         material = self.buscar_material(codigo)
         if material is None:
             raise ValueError(f"No existe el material {codigo}")
         usuario.devolver_material(material)
         material.marcar_disponible()
 
+
 def main() -> None:
+    """Programa principal de demostración."""
     libro = Libro(
         "L001", "Cien años de soledad", 1967,
         "Gabriel García Márquez", "978-0307474728",
@@ -201,13 +270,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-        
-
-
-
-
-
-
-    
